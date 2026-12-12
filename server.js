@@ -11,7 +11,7 @@ const { publish, removeSite, serial } = require("./lib/publish");
 const access = require("./lib/access");
 const users = require("./lib/users");
 
-const INFO = { name: "swag-publisher", version: "0.10.1" };
+const INFO = { name: "swag-publisher", version: "0.10.2" };
 
 // Without MCP_TOKEN every request is refused: this endpoint can rewrite nginx, DNS and Authentik.
 function authorized(header) {
@@ -282,11 +282,12 @@ const httpServer = http.createServer(async (req, res) => {
 });
 
 if (require.main === module) {
+  process.umask(config.umask);
   httpServer.listen(config.port, () => {
     const missing = ["CF_API_TOKEN:cfToken", "ADGUARD_USER:adguardUser", "ADGUARD_PASSWORD:adguardPassword", "AUTHENTIK_TOKEN:authentikToken", "MCP_TOKEN:mcpToken"]
       .filter((p) => !config[p.split(":")[1]])
       .map((p) => p.split(":")[0]);
-    console.log(`${INFO.name} ${INFO.version} on :${config.port}/mcp; domains ${config.domains.join(", ")}`);
+    console.log(`${INFO.name} ${INFO.version} on :${config.port}/mcp; domains ${config.domains.join(", ")}; files ${config.puid}:${config.pgid} umask ${config.umask.toString(8).padStart(4, "0")}`);
 
     if (missing.length) {
       console.log(`Not set: ${missing.join(", ")}`);
